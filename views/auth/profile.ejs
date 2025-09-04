@@ -1,0 +1,164 @@
+<!-- PROFILE PAGE -->
+<div class="container">
+  <div class="grid grid-2" style="margin-top: 32px;">
+    <!-- PROFILE INFO -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">USER PROFILE</h2>
+      </div>
+      
+      <!-- SUCCESS/ERROR MESSAGES -->
+      <% if (success) { %>
+        <div class="alert alert-success">
+          <%= success %>
+        </div>
+      <% } %>
+      
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+      
+      <form action="/profile" method="POST">
+        <div class="form-group">
+          <label for="username" class="form-label">USERNAME</label>
+          <input 
+            type="text" 
+            id="username" 
+            name="username" 
+            class="form-input" 
+            value="<%= user.username %>"
+            required
+            minlength="3"
+            maxlength="20"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="email" class="form-label">EMAIL</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            class="form-input" 
+            value="<%= user.email %>"
+            disabled
+          >
+          <p style="font-size: 0.8rem; color: #666; margin-top: 4px;">
+            EMAIL CANNOT BE CHANGED
+          </p>
+        </div>
+        
+        <div class="form-group">
+          <label for="bio" class="form-label">BIO</label>
+          <textarea 
+            id="bio" 
+            name="bio" 
+            class="form-textarea" 
+            placeholder="TELL OTHERS ABOUT YOURSELF"
+            maxlength="200"
+          ><%= user.bio || '' %></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="avatar" class="form-label">AVATAR URL (OPTIONAL)</label>
+          <input 
+            type="url" 
+            id="avatar" 
+            name="avatar" 
+            class="form-input" 
+            placeholder="HTTPS://EXAMPLE.COM/AVATAR.JPG"
+            value="<%= user.avatar || '' %>"
+          >
+        </div>
+        
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            UPDATE PROFILE
+          </button>
+        </div>
+      </form>
+    </div>
+    
+    <!-- ACCOUNT INFO -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">ACCOUNT DETAILS</h3>
+      </div>
+      
+      <div class="list-brutal">
+        <div style="margin-bottom: 16px;">
+          <strong class="text-info">USER ID:</strong><br>
+          <span class="text-mono" style="font-size: 0.9rem; color: #666;">
+            <%= user._id %>
+          </span>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+          <strong class="text-info">MEMBER SINCE:</strong><br>
+          <%= new Date(user.createdAt).toLocaleDateString() %>
+        </div>
+        
+        <div style="margin-bottom: 16px;">
+          <strong class="text-info">LAST LOGIN:</strong><br>
+          <%= new Date(user.lastLogin).toLocaleDateString() %>
+        </div>
+      </div>
+      
+      <!-- AVATAR PREVIEW -->
+      <% if (user.avatar) { %>
+        <div style="margin-top: 24px;">
+          <strong class="text-info">AVATAR PREVIEW:</strong><br>
+          <img 
+            src="<%= user.avatar %>" 
+            alt="Avatar" 
+            style="
+              width: 80px; 
+              height: 80px; 
+              border: 2px solid #00ffff; 
+              margin-top: 8px;
+              object-fit: cover;
+            "
+            onerror="this.style.display='none'"
+          >
+        </div>
+      <% } %>
+      
+      <!-- NAVIGATION -->
+      <div style="margin-top: 32px;">
+        <a href="/dashboard" class="btn btn-secondary" style="width: 100%; margin-bottom: 8px;">
+          BACK TO DASHBOARD
+        </a>
+        
+        <form action="/logout" method="POST">
+          <button type="submit" class="btn btn-danger" style="width: 100%;">
+            LOGOUT
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Character counter for bio
+document.addEventListener('DOMContentLoaded', function() {
+  const bioTextarea = document.getElementById('bio');
+  const maxLength = 200;
+  
+  // Create character counter
+  const counter = document.createElement('div');
+  counter.style.cssText = 'font-size: 0.8rem; color: #666; margin-top: 4px; text-align: right;';
+  bioTextarea.parentNode.appendChild(counter);
+  
+  function updateCounter() {
+    const remaining = maxLength - bioTextarea.value.length;
+    counter.textContent = `${remaining} CHARACTERS REMAINING`;
+    counter.style.color = remaining < 20 ? '#ff0000' : '#666';
+  }
+  
+  bioTextarea.addEventListener('input', updateCounter);
+  updateCounter(); // Initial count
+});
+</script>

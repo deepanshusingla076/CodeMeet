@@ -1,0 +1,140 @@
+<!-- CREATE SESSION -->
+<div class="container">
+  <div class="center-content">
+    <div style="max-width: 600px; width: 100%;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title text-center">CREATE NEW SESSION</h2>
+        </div>
+        
+        <!-- ERROR MESSAGE -->
+        <% if (error) { %>
+          <div class="alert alert-error">
+            <%= error %>
+          </div>
+        <% } %>
+        
+        <form action="/session/create" method="POST">
+          <div class="form-group">
+            <label for="title" class="form-label">SESSION TITLE</label>
+            <input 
+              type="text" 
+              id="title" 
+              name="title" 
+              class="form-input" 
+              placeholder="ENTER SESSION TITLE"
+              required
+              maxlength="100"
+            >
+          </div>
+          
+          <div class="form-group">
+            <label for="description" class="form-label">DESCRIPTION (OPTIONAL)</label>
+            <textarea 
+              id="description" 
+              name="description" 
+              class="form-textarea" 
+              placeholder="DESCRIBE YOUR SESSION PURPOSE"
+              maxlength="500"
+            ></textarea>
+          </div>
+          
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label for="maxParticipants" class="form-label">MAX PARTICIPANTS</label>
+              <select id="maxParticipants" name="maxParticipants" class="form-select">
+                <option value="5">5 PARTICIPANTS</option>
+                <option value="10" selected>10 PARTICIPANTS</option>
+                <option value="15">15 PARTICIPANTS</option>
+                <option value="20">20 PARTICIPANTS</option>
+                <option value="25">25 PARTICIPANTS</option>
+                <option value="50">50 PARTICIPANTS</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">SESSION SETTINGS</label>
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                  <input type="checkbox" name="requireApproval" checked style="accent-color: #00ff00;">
+                  <span style="color: #ccc;">REQUIRE APPROVAL</span>
+                </label>
+                
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                  <input type="checkbox" name="allowChat" checked style="accent-color: #00ff00;">
+                  <span style="color: #ccc;">ALLOW CHAT</span>
+                </label>
+                
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                  <input type="checkbox" name="allowFileUploads" checked style="accent-color: #00ff00;">
+                  <span style="color: #ccc;">ALLOW FILE UPLOADS</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <div class="grid grid-2" style="margin-top: 24px;">
+            <a href="/dashboard" class="btn btn-secondary">
+              CANCEL
+            </a>
+            <button type="submit" class="btn btn-primary">
+              CREATE SESSION
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- INFO CARD -->
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+          <h3 class="card-title">SESSION INFO</h3>
+        </div>
+        
+        <ul class="list-brutal" style="color: #ccc;">
+          <li><strong>UNIQUE CODE:</strong> 6-CHARACTER CODE WILL BE GENERATED</li>
+          <li><strong>PRIVACY:</strong> NO PERMANENT STORAGE OF NOTES/CHAT</li>
+          <li><strong>DURATION:</strong> SESSIONS RUN UNTIL MANUALLY ENDED</li>
+          <li><strong>CONTROL:</strong> FULL OWNER CONTROL OVER PARTICIPANTS</li>
+          <li><strong>EXPORT:</strong> DOWNLOAD NOTES/CHAT BEFORE ENDING</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Character counters
+document.addEventListener('DOMContentLoaded', function() {
+  const titleInput = document.getElementById('title');
+  const descriptionTextarea = document.getElementById('description');
+  
+  // Title counter
+  const titleCounter = document.createElement('div');
+  titleCounter.style.cssText = 'font-size: 0.8rem; color: #666; margin-top: 4px; text-align: right;';
+  titleInput.parentNode.appendChild(titleCounter);
+  
+  titleInput.addEventListener('input', function() {
+    const remaining = 100 - this.value.length;
+    titleCounter.textContent = `${remaining} CHARACTERS REMAINING`;
+    titleCounter.style.color = remaining < 20 ? '#ff0000' : '#666';
+  });
+  
+  // Description counter
+  const descCounter = document.createElement('div');
+  descCounter.style.cssText = 'font-size: 0.8rem; color: #666; margin-top: 4px; text-align: right;';
+  descriptionTextarea.parentNode.appendChild(descCounter);
+  
+  descriptionTextarea.addEventListener('input', function() {
+    const remaining = 500 - this.value.length;
+    descCounter.textContent = `${remaining} CHARACTERS REMAINING`;
+    descCounter.style.color = remaining < 50 ? '#ff0000' : '#666';
+  });
+  
+  // Initial counts
+  titleInput.dispatchEvent(new Event('input'));
+  descriptionTextarea.dispatchEvent(new Event('input'));
+  
+  // Focus title input
+  titleInput.focus();
+});
+</script>

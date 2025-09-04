@@ -1,0 +1,68 @@
+<!-- ERROR PAGE -->
+<div class="center-content">
+  <div style="max-width: 500px; width: 100%; text-align: center;">
+    <div class="card">
+      <div style="font-size: 6rem; color: #ff0000; margin-bottom: 24px;">
+        ⚠️
+      </div>
+      
+      <h1 style="color: #ff0000; margin-bottom: 16px;">
+        <%= error || 'ERROR' %>
+      </h1>
+      
+      <p style="color: #ccc; font-size: 1.2rem; margin-bottom: 32px;">
+        <%= message || 'SOMETHING WENT WRONG' %>
+      </p>
+      
+      <div style="display: flex; gap: 16px; justify-content: center;">
+        <a href="/dashboard" class="btn btn-primary">
+          DASHBOARD
+        </a>
+        <a href="/" class="btn btn-secondary">
+          HOME
+        </a>
+      </div>
+    </div>
+    
+    <!-- HELP CARD -->
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <h3 class="card-title">NEED HELP?</h3>
+      </div>
+      
+      <ul class="list-brutal" style="color: #ccc; text-align: left;">
+        <li>CHECK YOUR INTERNET CONNECTION</li>
+        <li>VERIFY SESSION CODE IS CORRECT</li>
+        <li>ENSURE SESSION IS STILL ACTIVE</li>
+        <li>TRY REFRESHING THE PAGE</li>
+        <li>CONTACT SESSION OWNER</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// Auto-redirect after 10 seconds for some errors
+document.addEventListener('DOMContentLoaded', function() {
+  const errorType = '<%= error %>';
+  
+  if (errorType.includes('SESSION') || errorType.includes('404')) {
+    let countdown = 10;
+    const countdownEl = document.createElement('p');
+    countdownEl.style.cssText = 'margin-top: 16px; color: #666; font-size: 0.9rem;';
+    countdownEl.textContent = `REDIRECTING TO DASHBOARD IN ${countdown} SECONDS...`;
+    
+    document.querySelector('.card').appendChild(countdownEl);
+    
+    const interval = setInterval(() => {
+      countdown--;
+      countdownEl.textContent = `REDIRECTING TO DASHBOARD IN ${countdown} SECONDS...`;
+      
+      if (countdown <= 0) {
+        clearInterval(interval);
+        window.location.href = '/dashboard';
+      }
+    }, 1000);
+  }
+});
+</script>

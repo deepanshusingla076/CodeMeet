@@ -1,0 +1,129 @@
+<!-- JOIN SESSION -->
+<div class="center-content">
+  <div class="auth-container">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title text-center">JOIN SESSION</h2>
+      </div>
+      
+      <!-- ERROR MESSAGE -->
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+      
+      <form action="/session/join" method="POST">
+        <div class="form-group">
+          <label for="sessionCode" class="form-label">SESSION CODE</label>
+          <input 
+            type="text" 
+            id="sessionCode" 
+            name="sessionCode" 
+            class="form-input" 
+            placeholder="ENTER 6-LETTER CODE"
+            maxlength="6"
+            minlength="6"
+            style="text-transform: uppercase; font-size: 1.5rem; text-align: center; letter-spacing: 4px;"
+            required
+          >
+          <p style="font-size: 0.8rem; color: #666; margin-top: 4px;">
+            ENTER THE 6-CHARACTER CODE PROVIDED BY SESSION OWNER
+          </p>
+        </div>
+        
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            JOIN SESSION
+          </button>
+        </div>
+      </form>
+      
+      <div class="text-center mt-lg">
+        <p>
+          WANT TO CREATE YOUR OWN SESSION? 
+          <a href="/session/create">CREATE HERE</a>
+        </p>
+        <p>
+          <a href="/dashboard">BACK TO DASHBOARD</a>
+        </p>
+      </div>
+    </div>
+    
+    <!-- HELP CARD -->
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <h3 class="card-title">HOW TO JOIN</h3>
+      </div>
+      
+      <ol style="color: #ccc; padding-left: 20px;">
+        <li style="margin-bottom: 8px;">GET SESSION CODE FROM OWNER</li>
+        <li style="margin-bottom: 8px;">ENTER 6-CHARACTER CODE ABOVE</li>
+        <li style="margin-bottom: 8px;">WAIT FOR OWNER APPROVAL (IF REQUIRED)</li>
+        <li style="margin-bottom: 8px;">START COLLABORATING</li>
+      </ol>
+      
+      <div style="margin-top: 16px; padding: 12px; border: 2px solid #666; background: #1a1a1a;">
+        <p style="margin: 0; color: #00ffff; font-weight: 600;">
+          ⚠️ PRIVACY NOTICE
+        </p>
+        <p style="margin: 8px 0 0 0; font-size: 0.9rem; color: #ccc;">
+          ALL SESSION DATA IS TEMPORARY. NOTES, CHAT, AND FILES ARE NOT PERMANENTLY STORED.
+          EXPORT IMPORTANT DATA BEFORE SESSION ENDS.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Session code input handling
+document.addEventListener('DOMContentLoaded', function() {
+  const sessionCodeInput = document.getElementById('sessionCode');
+  
+  sessionCodeInput.addEventListener('input', function() {
+    // Only allow alphanumeric characters and convert to uppercase
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    
+    // Add visual feedback
+    if (this.value.length === 6) {
+      this.style.borderColor = '#00ff00';
+      this.style.boxShadow = '0 0 0 2px #00ff00';
+    } else {
+      this.style.borderColor = '#fff';
+      this.style.boxShadow = 'none';
+    }
+  });
+  
+  // Handle paste events
+  sessionCodeInput.addEventListener('paste', function(e) {
+    e.preventDefault();
+    const paste = (e.clipboardData || window.clipboardData).getData('text');
+    const cleaned = paste.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 6);
+    this.value = cleaned;
+    this.dispatchEvent(new Event('input'));
+  });
+  
+  // Auto-focus
+  sessionCodeInput.focus();
+  
+  // Example codes for demo (remove in production)
+  const examples = ['ABC123', 'XYZ789', 'TEST01'];
+  let exampleIndex = 0;
+  
+  // Add example button for demo
+  const exampleBtn = document.createElement('button');
+  exampleBtn.type = 'button';
+  exampleBtn.className = 'btn btn-small btn-secondary';
+  exampleBtn.textContent = 'USE EXAMPLE CODE';
+  exampleBtn.style.cssText = 'width: 100%; margin-top: 8px; font-size: 0.8rem;';
+  
+  exampleBtn.addEventListener('click', function() {
+    sessionCodeInput.value = examples[exampleIndex];
+    exampleIndex = (exampleIndex + 1) % examples.length;
+    sessionCodeInput.dispatchEvent(new Event('input'));
+  });
+  
+  sessionCodeInput.parentNode.appendChild(exampleBtn);
+});
+</script>

@@ -1,0 +1,934 @@
+<!-- SESSION WORKSPACE -->
+<div id="session-workspace" data-session-code="<%= session.sessionCode %>" data-is-owner="<%= isOwner %>" data-user-id="<%= user._id %>">
+  <!-- SESSION HEADER -->
+  <div class="session-header" style="background: #000; border-bottom: 4px solid #00ff00; padding: 16px 0; position: sticky; top: 64px; z-index: 90;">
+    <div class="container">
+      <div class="grid grid-3" style="align-items: center;">
+        <!-- SESSION INFO -->
+        <div>
+          <h2 style="margin: 0; color: #00ff00; font-size: 1.2rem;">
+            <%= session.title %>
+          </h2>
+          <p style="margin: 4px 0 0 0; font-family: var(--font-mono); color: #00ffff; font-size: 0.9rem;">
+            CODE: <%= session.sessionCode %>
+          </p>
+        </div>
+        
+        <!-- SESSION STATUS -->
+        <div class="text-center">
+          <div id="connection-status" class="text-mono text-upper" style="color: #ffff00;">
+            CONNECTING...
+          </div>
+          <div id="participants-count" style="color: #ccc; font-size: 0.8rem;">
+            0 PARTICIPANTS
+          </div>
+        </div>
+        
+        <!-- SESSION CONTROLS -->
+        <div class="text-right">
+          <% if (isOwner) { %>
+            <button id="export-btn" class="btn btn-small btn-secondary" style="margin-right: 8px;">
+              EXPORT PDF
+            </button>
+            <button id="end-session-btn" class="btn btn-small btn-danger">
+              END SESSION
+            </button>
+          <% } else { %>
+            <button id="export-btn" class="btn btn-small btn-secondary" style="margin-right: 8px;">
+              EXPORT PDF
+            </button>
+            <button id="leave-session-btn" class="btn btn-small btn-secondary">
+              LEAVE SESSION
+            </button>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- MAIN WORKSPACE -->
+  <div class="container" style="margin-top: 24px;">
+    <div class="grid grid-3" style="gap: 16px; grid-template-columns: 1fr 300px 250px;">
+      
+      <!-- COLLABORATIVE NOTES -->
+      <div class="workspace-panel">
+        <div class="card" style="height: calc(100vh - 200px); display: flex; flex-direction: column;">
+          <div class="card-header" style="flex-shrink: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="card-title">COLLABORATIVE NOTES</h3>
+              <div>
+                <span id="notes-status" class="text-mono" style="font-size: 0.8rem; color: #666;">
+                  READY
+                </span>
+                <% if (isOwner) { %>
+                  <button id="lock-notes-btn" class="btn btn-small btn-secondary" style="margin-left: 8px;">
+                    <span id="lock-status">UNLOCK</span>
+                  </button>
+                <% } %>
+              </div>
+            </div>
+          </div>
+          
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            <div id="notes-toolbar" style="padding: 8px; border-bottom: 1px solid #333;">
+              <button class="btn btn-small btn-secondary" onclick="formatText('bold')">B</button>
+              <button class="btn btn-small btn-secondary" onclick="formatText('italic')">I</button>
+              <button class="btn btn-small btn-secondary" onclick="formatText('code')">&lt;/&gt;</button>
+              <button class="btn btn-small btn-secondary" onclick="insertList()">LIST</button>
+            </div>
+            
+            <textarea 
+              id="notes-editor" 
+              class="form-textarea" 
+              placeholder="START TYPING YOUR COLLABORATIVE NOTES..."
+              style="flex: 1; border: none; resize: none; font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.5;"
+            ></textarea>
+            
+            <div id="typing-indicators" style="padding: 8px; font-size: 0.8rem; color: #666; min-height: 20px;">
+              <!-- Typing indicators will appear here -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- CHAT PANEL -->
+      <div class="workspace-panel">
+        <div class="card" style="height: calc(100vh - 200px); display: flex; flex-direction: column;">
+          <div class="card-header" style="flex-shrink: 0;">
+            <h3 class="card-title">CHAT</h3>
+          </div>
+          
+          <div id="chat-messages" style="flex: 1; overflow-y: auto; padding: 12px; font-size: 0.9rem;">
+            <!-- Chat messages will appear here -->
+          </div>
+          
+          <div style="flex-shrink: 0; padding: 12px; border-top: 1px solid #333;">
+            <div id="chat-typing" style="font-size: 0.8rem; color: #666; margin-bottom: 8px; min-height: 16px;">
+              <!-- Chat typing indicators -->
+            </div>
+            
+            <div style="display: flex; gap: 8px;">
+              <input 
+                type="text" 
+                id="chat-input" 
+                class="form-input" 
+                placeholder="TYPE MESSAGE..."
+                style="flex: 1; padding: 8px; font-size: 0.9rem;"
+                maxlength="500"
+              >
+              <button id="emoji-btn" class="btn btn-small btn-secondary" title="Emojis">
+                😀
+              </button>
+              <button id="send-chat-btn" class="btn btn-small btn-primary">
+                SEND
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- PARTICIPANTS & CONTROLS -->
+      <div class="workspace-panel">
+        <!-- PARTICIPANTS LIST -->
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header">
+            <h4 class="card-title">PARTICIPANTS</h4>
+          </div>
+          
+          <div id="participants-list" style="max-height: 300px; overflow-y: auto;">
+            <!-- Participants will be populated here -->
+          </div>
+        </div>
+        
+        <!-- VIDEO/VOICE CONTROLS -->
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-header">
+            <h4 class="card-title">VIDEO/VOICE</h4>
+          </div>
+          
+          <div style="text-align: center;">
+            <button id="toggle-video-btn" class="btn btn-small btn-secondary" style="margin: 4px;">
+              📹 VIDEO
+            </button>
+            <button id="toggle-audio-btn" class="btn btn-small btn-secondary" style="margin: 4px;">
+              🎤 AUDIO
+            </button>
+            <div id="video-container" style="margin-top: 12px;">
+              <!-- Video elements will be added here -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- FILE UPLOADS -->
+        <div class="card">
+          <div class="card-header">
+            <h4 class="card-title">FILES</h4>
+          </div>
+          
+          <div>
+            <input type="file" id="file-input" style="display: none;" multiple>
+            <button id="upload-btn" class="btn btn-small btn-secondary" style="width: 100%; margin-bottom: 8px;">
+              UPLOAD FILES
+            </button>
+            <div id="files-list" style="font-size: 0.8rem;">
+              <!-- Uploaded files will appear here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- WAITING ROOM MODAL -->
+  <div id="waiting-room-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title text-center">WAITING FOR APPROVAL</h3>
+        </div>
+        
+        <div class="text-center">
+          <div style="font-size: 3rem; margin: 24px 0; color: #ffff00;">
+            ⏳
+          </div>
+          <p style="color: #ccc;">
+            THE SESSION OWNER WILL APPROVE OR REJECT YOUR REQUEST TO JOIN.
+          </p>
+          <p style="color: #666; font-size: 0.9rem;">
+            THIS USUALLY TAKES A FEW SECONDS...
+          </p>
+          
+          <button id="cancel-join-btn" class="btn btn-secondary" style="margin-top: 24px;">
+            CANCEL
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- EMOJI PICKER MODAL -->
+  <div id="emoji-modal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="card-title">SELECT EMOJI</h4>
+        </div>
+        
+        <div id="emoji-grid" style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 12px;">
+          <!-- Emoji buttons will be generated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- EXPORT MODAL -->
+  <div id="export-modal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">EXPORT SESSION DATA</h3>
+        </div>
+        
+        <div style="padding: 16px;">
+          <p style="margin-bottom: 20px; color: #ccc;">
+            SELECT WHAT TO INCLUDE IN THE PDF EXPORT:
+          </p>
+          
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="export-notes" checked style="accent-color: #00ff00;">
+              <span style="color: #fff;">COLLABORATIVE NOTES</span>
+            </label>
+            
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="export-chat" checked style="accent-color: #00ff00;">
+              <span style="color: #fff;">CHAT MESSAGES</span>
+            </label>
+            
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="export-files" checked style="accent-color: #00ff00;">
+              <span style="color: #fff;">FILE LIST</span>
+            </label>
+          </div>
+          
+          <div style="background: #1a1a1a; padding: 12px; border: 2px solid #666; margin-bottom: 20px;">
+            <p style="margin: 0; color: #00ffff; font-weight: 600; margin-bottom: 8px;">
+              ⚠️ IMPORTANT
+            </p>
+            <p style="margin: 0; font-size: 0.9rem; color: #ccc;">
+              THIS IS YOUR ONLY CHANCE TO EXPORT DATA. ALL SESSION DATA IS DELETED WHEN THE SESSION ENDS.
+            </p>
+          </div>
+          
+          <div style="display: flex; gap: 12px;">
+            <button onclick="window.sessionWorkspace.hideExportModal()" class="btn btn-secondary" style="flex: 1;">
+              CANCEL
+            </button>
+            <button onclick="window.sessionWorkspace.exportToPDF()" class="btn btn-primary" style="flex: 1;">
+              EXPORT PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SOCKET.IO -->
+<script src="/socket.io/socket.io.js"></script>
+
+<!-- WEBRTC -->
+<script src="/js/webrtc.js"></script>
+
+<!-- SESSION WORKSPACE JAVASCRIPT -->
+<script>
+// SESSION WORKSPACE CONTROLLER
+class SessionWorkspace {
+  constructor() {
+    this.socket = null;
+    this.sessionCode = document.getElementById('session-workspace').dataset.sessionCode;
+    this.isOwner = document.getElementById('session-workspace').dataset.isOwner === 'true';
+    this.userId = document.getElementById('session-workspace').dataset.userId;
+    this.isConnected = false;
+    this.isNotesLocked = false;
+    this.participants = new Map();
+    this.typingTimeout = null;
+    this.chatTypingTimeout = null;
+    this.webrtc = null;
+    
+    this.init();
+  }
+  
+  init() {
+    this.initSocket();
+    this.initEventListeners();
+    this.initEmojis();
+    this.updateConnectionStatus('CONNECTING...');
+  }
+  
+  initSocket() {
+    this.socket = io();
+    
+    // Socket event listeners
+    this.socket.on('connect', () => {
+      this.updateConnectionStatus('AUTHENTICATING...');
+      // Send auth token
+      const token = this.getCookie('token');
+      if (token) {
+        this.socket.emit('authenticate', token);
+      }
+    });
+    
+    this.socket.on('authenticated', (data) => {
+      this.updateConnectionStatus('JOINING SESSION...');
+      this.socket.emit('join_session', this.sessionCode);
+    });
+    
+    this.socket.on('session_joined', (data) => {
+      this.isConnected = true;
+      this.updateConnectionStatus('CONNECTED');
+      
+      // Initialize WebRTC
+      this.webrtc = new WebRTCManager(this.socket, this.sessionCode);
+      
+      // Load session data
+      if (data.sessionData.notes) {
+        document.getElementById('notes-editor').value = data.sessionData.notes;
+      }
+      
+      // Load chat messages
+      data.sessionData.chat.forEach(msg => this.addChatMessage(msg));
+      
+      // Load files
+      data.sessionData.files.forEach(file => this.addFileToList(file));
+      
+      console.log('[SESSION] Joined session successfully');
+    });
+    
+    this.socket.on('participant_joined', (data) => {
+      this.addParticipant(data.userId, data.username, 'approved');
+      this.showSystemMessage(`${data.username} joined the session`);
+    });
+    
+    this.socket.on('participant_left', (data) => {
+      this.removeParticipant(data.userId);
+      this.showSystemMessage(`${data.username} left the session`);
+    });
+    
+    this.socket.on('notes_updated', (data) => {
+      if (!this.isNotesLocked || this.isOwner) {
+        const editor = document.getElementById('notes-editor');
+        const cursorPos = editor.selectionStart;
+        editor.value = data.content;
+        editor.setSelectionRange(cursorPos, cursorPos);
+        
+        this.showNotesStatus(`Updated by ${data.updatedBy}`);
+      }
+    });
+    
+    this.socket.on('chat_message', (data) => {
+      this.addChatMessage(data);
+    });
+    
+    this.socket.on('user_typing', (data) => {
+      this.showTypingIndicator(data.username);
+    });
+    
+    this.socket.on('user_stopped_typing', (data) => {
+      this.hideTypingIndicator(data.userId);
+    });
+    
+    this.socket.on('session_ended', (data) => {
+      this.showSystemMessage(`Session ended by ${data.endedBy}`);
+      if (this.webrtc) {
+        this.webrtc.destroy();
+      }
+      setTimeout(() => {
+        window.location.href = '/dashboard';
+      }, 3000);
+    });
+    
+    this.socket.on('files_uploaded', (data) => {
+      data.files.forEach(file => this.addFileToList(file));
+      this.showSystemMessage(`${data.uploadedBy} uploaded ${data.files.length} file(s)`);
+    });
+    
+    this.socket.on('file_deleted', (data) => {
+      this.removeFileFromList(data.filename);
+      this.showSystemMessage(`${data.deletedBy} deleted ${data.filename}`);
+    });
+    
+    this.socket.on('error', (message) => {
+      this.updateConnectionStatus('ERROR');
+      CodeMeet.notify(message, 'error');
+    });
+    
+    this.socket.on('disconnect', () => {
+      this.isConnected = false;
+      this.updateConnectionStatus('DISCONNECTED');
+    });
+  }
+  
+  initEventListeners() {
+    // Notes editor
+    const notesEditor = document.getElementById('notes-editor');
+    notesEditor.addEventListener('input', () => {
+      if (this.isConnected && (!this.isNotesLocked || this.isOwner)) {
+        this.socket.emit('notes_update', {
+          content: notesEditor.value
+        });
+        
+        // Typing indicator
+        this.socket.emit('typing_start');
+        clearTimeout(this.typingTimeout);
+        this.typingTimeout = setTimeout(() => {
+          this.socket.emit('typing_stop');
+        }, 1000);
+      }
+    });
+    
+    // Chat input
+    const chatInput = document.getElementById('chat-input');
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        this.sendChatMessage();
+      } else {
+        // Chat typing indicator
+        clearTimeout(this.chatTypingTimeout);
+        this.chatTypingTimeout = setTimeout(() => {
+          // Stop typing after 2 seconds
+        }, 2000);
+      }
+    });
+    
+    document.getElementById('send-chat-btn').addEventListener('click', () => {
+      this.sendChatMessage();
+    });
+    
+    // File upload
+    document.getElementById('upload-btn').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+    
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      this.handleFileUpload(e.target.files);
+    });
+    
+    // Export button
+    document.getElementById('export-btn').addEventListener('click', () => {
+      this.showExportModal();
+    });
+    
+    // Session controls
+    if (this.isOwner) {
+      document.getElementById('end-session-btn').addEventListener('click', () => {
+        this.endSession();
+      });
+      
+      document.getElementById('lock-notes-btn').addEventListener('click', () => {
+        this.toggleNotesLock();
+      });
+    } else {
+      document.getElementById('leave-session-btn').addEventListener('click', () => {
+        this.leaveSession();
+      });
+    }
+    
+    // Emoji picker
+    document.getElementById('emoji-btn').addEventListener('click', () => {
+      this.showEmojiPicker();
+    });
+  }
+  
+  initEmojis() {
+    const emojis = ['😀', '😂', '😍', '🤔', '👍', '👎', '❤️', '🔥', '💯', '✅', '❌', '⚡', '🎉', '🚀', '💪', '🙌'];
+    const emojiGrid = document.getElementById('emoji-grid');
+    
+    emojis.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.textContent = emoji;
+      btn.className = 'btn btn-small btn-secondary';
+      btn.style.padding = '8px';
+      btn.addEventListener('click', () => {
+        this.insertEmoji(emoji);
+        this.hideEmojiPicker();
+      });
+      emojiGrid.appendChild(btn);
+    });
+  }
+  
+  sendChatMessage() {
+    const input = document.getElementById('chat-input');
+    const content = input.value.trim();
+    
+    if (content && this.isConnected) {
+      this.socket.emit('chat_message', {
+        content: content,
+        type: 'text'
+      });
+      input.value = '';
+    }
+  }
+  
+  addChatMessage(message) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'chat-message';
+    messageDiv.style.cssText = 'margin-bottom: 12px; padding: 8px; border-left: 2px solid #333;';
+    
+    const time = new Date(message.timestamp).toLocaleTimeString('en-US', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    messageDiv.innerHTML = `
+      <div style="font-size: 0.8rem; color: #00ffff; margin-bottom: 4px;">
+        ${message.username} - ${time}
+      </div>
+      <div style="color: #fff;">
+        ${this.escapeHtml(message.content)}
+      </div>
+    `;
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  
+  showSystemMessage(message) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.style.cssText = 'margin-bottom: 8px; padding: 4px; color: #666; font-style: italic; text-align: center; font-size: 0.8rem;';
+    messageDiv.textContent = message;
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  
+  updateConnectionStatus(status) {
+    document.getElementById('connection-status').textContent = status;
+    
+    const colors = {
+      'CONNECTING...': '#ffff00',
+      'AUTHENTICATING...': '#ffff00',
+      'JOINING SESSION...': '#ffff00',
+      'CONNECTED': '#00ff00',
+      'DISCONNECTED': '#ff0000',
+      'ERROR': '#ff0000'
+    };
+    
+    document.getElementById('connection-status').style.color = colors[status] || '#666';
+  }
+  
+  showNotesStatus(status) {
+    const statusEl = document.getElementById('notes-status');
+    statusEl.textContent = status;
+    setTimeout(() => {
+      statusEl.textContent = 'READY';
+    }, 2000);
+  }
+  
+  showTypingIndicator(username) {
+    const indicators = document.getElementById('typing-indicators');
+    indicators.textContent = `${username} is typing...`;
+    indicators.style.color = '#00ffff';
+  }
+  
+  hideTypingIndicator(userId) {
+    const indicators = document.getElementById('typing-indicators');
+    indicators.textContent = '';
+  }
+  
+  insertEmoji(emoji) {
+    const chatInput = document.getElementById('chat-input');
+    chatInput.value += emoji;
+    chatInput.focus();
+  }
+  
+  showEmojiPicker() {
+    document.getElementById('emoji-modal').style.display = 'flex';
+  }
+  
+  hideEmojiPicker() {
+    document.getElementById('emoji-modal').style.display = 'none';
+  }
+  
+  getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  
+  escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+  
+  endSession() {
+    if (confirm('ARE YOU SURE YOU WANT TO END THIS SESSION? ALL DATA WILL BE LOST.')) {
+      fetch(`/session/${this.sessionCode}/end`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          window.location.href = '/dashboard';
+        }
+      })
+      .catch(error => {
+        console.error('Error ending session:', error);
+        CodeMeet.notify('FAILED TO END SESSION', 'error');
+      });
+    }
+  }
+  
+  leaveSession() {
+    if (confirm('ARE YOU SURE YOU WANT TO LEAVE THIS SESSION?')) {
+      window.location.href = '/dashboard';
+    }
+  }
+  
+  toggleNotesLock() {
+    this.isNotesLocked = !this.isNotesLocked;
+    const lockBtn = document.getElementById('lock-notes-btn');
+    const statusSpan = document.getElementById('lock-status');
+    const notesEditor = document.getElementById('notes-editor');
+    
+    if (this.isNotesLocked) {
+      statusSpan.textContent = 'LOCKED';
+      lockBtn.className = 'btn btn-small btn-danger';
+      notesEditor.style.backgroundColor = '#2a1a1a';
+    } else {
+      statusSpan.textContent = 'UNLOCK';
+      lockBtn.className = 'btn btn-small btn-secondary';
+      notesEditor.style.backgroundColor = '#000';
+    }
+  }
+  
+  handleFileUpload(files) {
+    if (!files || files.length === 0) return;
+    
+    const formData = new FormData();
+    formData.append('sessionCode', this.sessionCode);
+    
+    for (let i = 0; i < files.length; i++) {
+      formData.append('files', files[i]);
+    }
+    
+    fetch('/files/upload', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        CodeMeet.notify(`${data.files.length} FILE(S) UPLOADED`, 'success');
+      } else {
+        CodeMeet.notify(data.error || 'UPLOAD FAILED', 'error');
+      }
+    })
+    .catch(error => {
+      console.error('Upload error:', error);
+      CodeMeet.notify('UPLOAD FAILED', 'error');
+    });
+  }
+  
+  addFileToList(file) {
+    const filesList = document.getElementById('files-list');
+    const fileDiv = document.createElement('div');
+    fileDiv.id = `file-${file.filename}`;
+    fileDiv.style.cssText = `
+      padding: 8px;
+      margin-bottom: 4px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      font-size: 0.8rem;
+    `;
+    
+    const sizeStr = this.formatFileSize(file.size);
+    const timeStr = new Date(file.uploadedAt).toLocaleTimeString('en-US', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    
+    fileDiv.innerHTML = `
+      <div style="color: #00ffff; margin-bottom: 4px; word-break: break-all;">
+        ${this.escapeHtml(file.originalName)}
+      </div>
+      <div style="color: #666; margin-bottom: 4px;">
+        ${sizeStr} • ${file.uploadedBy} • ${timeStr}
+      </div>
+      <div style="display: flex; gap: 4px;">
+        <button class="btn btn-small btn-secondary" onclick="window.sessionWorkspace.downloadFile('${file.filename}')">
+          DOWNLOAD
+        </button>
+        ${(this.isOwner || file.uploadedBy === window.username) ? `
+          <button class="btn btn-small btn-danger" onclick="window.sessionWorkspace.deleteFile('${file.filename}')">
+            DELETE
+          </button>
+        ` : ''}
+      </div>
+    `;
+    
+    filesList.appendChild(fileDiv);
+  }
+  
+  removeFileFromList(filename) {
+    const fileDiv = document.getElementById(`file-${filename}`);
+    if (fileDiv) {
+      fileDiv.remove();
+    }
+  }
+  
+  downloadFile(filename) {
+    const url = `/files/download/${filename}?sessionCode=${this.sessionCode}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  
+  deleteFile(filename) {
+    if (confirm('DELETE THIS FILE?')) {
+      fetch(`/files/${filename}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          sessionCode: this.sessionCode
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          CodeMeet.notify('FILE DELETED', 'success');
+        } else {
+          CodeMeet.notify(data.error || 'DELETE FAILED', 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Delete error:', error);
+        CodeMeet.notify('DELETE FAILED', 'error');
+      });
+    }
+  }
+  
+  formatFileSize(bytes) {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  }
+  
+  showExportModal() {
+    document.getElementById('export-modal').style.display = 'flex';
+  }
+  
+  hideExportModal() {
+    document.getElementById('export-modal').style.display = 'none';
+  }
+  
+  exportToPDF() {
+    const includeNotes = document.getElementById('export-notes').checked;
+    const includeChat = document.getElementById('export-chat').checked;
+    const includeFiles = document.getElementById('export-files').checked;
+    
+    if (!includeNotes && !includeChat && !includeFiles) {
+      CodeMeet.notify('SELECT AT LEAST ONE SECTION TO EXPORT', 'error');
+      return;
+    }
+    
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/export/pdf';
+    form.target = '_blank';
+    
+    const fields = {
+      sessionCode: this.sessionCode,
+      includeNotes: includeNotes,
+      includeChat: includeChat,
+      includeFiles: includeFiles
+    };
+    
+    for (const [key, value] of Object.entries(fields)) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      form.appendChild(input);
+    }
+    
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+    
+    this.hideExportModal();
+    CodeMeet.notify('GENERATING PDF...', 'info');
+  }
+}
+
+// Modal styling
+const modalStyle = document.createElement('style');
+modalStyle.textContent = `
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  
+  .modal-content {
+    max-width: 90%;
+    max-height: 90%;
+    overflow: auto;
+  }
+`;
+document.head.appendChild(modalStyle);
+
+// Initialize session workspace
+document.addEventListener('DOMContentLoaded', function() {
+  window.sessionWorkspace = new SessionWorkspace();
+  window.username = '<%= user.username %>';
+});
+
+// Text formatting functions
+function formatText(type) {
+  const editor = document.getElementById('notes-editor');
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const selectedText = editor.value.substring(start, end);
+  
+  let formattedText = '';
+  switch (type) {
+    case 'bold':
+      formattedText = `**${selectedText}**`;
+      break;
+    case 'italic':
+      formattedText = `*${selectedText}*`;
+      break;
+    case 'code':
+      formattedText = `\`${selectedText}\``;
+      break;
+  }
+  
+  editor.value = editor.value.substring(0, start) + formattedText + editor.value.substring(end);
+  editor.focus();
+  editor.setSelectionRange(start + formattedText.length, start + formattedText.length);
+}
+
+function insertList() {
+  const editor = document.getElementById('notes-editor');
+  const cursorPos = editor.selectionStart;
+  const beforeCursor = editor.value.substring(0, cursorPos);
+  const afterCursor = editor.value.substring(cursorPos);
+  
+  const listItem = '\n- ';
+  editor.value = beforeCursor + listItem + afterCursor;
+  editor.focus();
+  editor.setSelectionRange(cursorPos + listItem.length, cursorPos + listItem.length);
+}
+</script>
+
+<style>
+/* Workspace specific styles */
+.workspace-panel {
+  min-height: 0;
+}
+
+#notes-editor:disabled {
+  background-color: #1a1a1a !important;
+  cursor: not-allowed;
+}
+
+.chat-message:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+#chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+#chat-messages::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+#chat-messages::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+
+#chat-messages::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+@media (max-width: 768px) {
+  .grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .workspace-panel .card {
+    height: auto !important;
+    min-height: 300px;
+    margin-bottom: 16px;
+  }
+}
+</style>
